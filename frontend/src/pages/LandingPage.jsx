@@ -1,7 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
-import { Brain, Activity, Zap, Target } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../components/ui/dialog";
+import { Brain, Activity, Zap, Target, Shield, Lock, Eye } from 'lucide-react';
 
 const LandingPage = () => {
   const navigate = useNavigate();
@@ -41,13 +49,20 @@ const LandingPage = () => {
             <Brain className="w-8 h-8 text-blue-400" />
             <span className="text-xl font-bold">DriftDetect</span>
           </div>
-          <Button 
-            onClick={() => navigate('/dashboard')} 
-            variant="outline" 
+          <Button
+            onClick={() => navigate('/dashboard')}
+            variant="outline"
             className="border-blue-400 text-blue-400 hover:bg-blue-400 hover:text-white"
             data-testid="nav-dashboard-button"
           >
             View Dashboard
+          </Button>
+          <Button
+            onClick={() => navigate('/prediction')}
+            variant="ghost"
+            className="text-gray-300 hover:text-white hover:bg-white/10 ml-2"
+          >
+            Prediction Tool
           </Button>
         </div>
       </header>
@@ -66,22 +81,66 @@ const LandingPage = () => {
           Real-time AI-powered monitoring that tracks your behavior patterns and adapts the interface to keep you focused and productive.
         </p>
         <div className="flex gap-4 justify-center">
-          <Button 
-            size="lg" 
-            onClick={() => navigate('/dashboard')} 
+          <Button
+            size="lg"
+            onClick={() => navigate('/dashboard')}
             className="bg-blue-500 hover:bg-blue-600 text-white px-8 py-6 text-lg"
             data-testid="view-dashboard-button"
           >
             View Dashboard
           </Button>
-          <Button 
-            size="lg" 
-            variant="outline" 
-            className="border-gray-600 text-gray-300 hover:bg-gray-800 px-8 py-6 text-lg"
-            data-testid="learn-more-button"
-          >
-            Learn More
-          </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button
+                size="lg"
+                variant="outline"
+                className="border-gray-600 text-gray-300 hover:bg-gray-800 px-8 py-6 text-lg"
+                data-testid="learn-more-button"
+              >
+                Learn More
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-gray-900 border-gray-700 text-gray-100 max-w-2xl">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-bold flex items-center gap-2">
+                  <Brain className="w-6 h-6 text-blue-400" />
+                  About DriftDetect
+                </DialogTitle>
+                <DialogDescription className="text-gray-400">
+                  Understanding how we help you maintain focus.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-6 mt-4">
+                <div className="space-y-2">
+                  <h4 className="text-lg font-semibold text-blue-300 flex items-center gap-2">
+                    <Shield className="w-5 h-5" /> Privacy First
+                  </h4>
+                  <p className="text-sm text-gray-300 leading-relaxed">
+                    Your privacy is our top priority. <strong>All processing happens locally on your device.</strong> No personal usage data, screen content, or behavior patterns are ever sent to a central server. The AI model runs directly in your browser/local environment.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="text-lg font-semibold text-purple-300 flex items-center gap-2">
+                    <Eye className="w-5 h-5" /> How It Works
+                  </h4>
+                  <p className="text-sm text-gray-300 leading-relaxed">
+                    DriftDetect uses a lightweight <strong>LSTM (Long Short-Term Memory)</strong> neural network to analyze your interaction patterns—mouse velocity, scroll frequency, and click rates. It identifies "micro-behaviors" that correlate with loss of focus, such as aimless scrolling or rapid tab switching.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <h4 className="text-lg font-semibold text-green-300 flex items-center gap-2">
+                    <Activity className="w-5 h-5" /> The Goal
+                  </h4>
+                  <p className="text-sm text-gray-300 leading-relaxed">
+                    We aren't here to spy on you; we're here to nudge you. When focus drift is detected, the interface subtly adapts—dimming distractions or suggesting a breathing exercise—to help you return to a state of deep work (Flow).
+                  </p>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </section>
 
@@ -189,11 +248,11 @@ const LandingPage = () => {
         <div className="max-w-md mx-auto bg-gray-800/50 backdrop-blur p-8 rounded-xl border border-gray-700 text-center" data-testid="focus-monitor-widget">
           <h3 className="text-2xl font-bold mb-4">Focus Monitor</h3>
           <div className="text-gray-400 mb-2">
-            Active Time: <span className="text-blue-400 font-mono">{stats.activeTime}s</span> | 
+            Active Time: <span className="text-blue-400 font-mono">{stats.activeTime}s</span> |
             Scrolls: <span className="text-green-400 font-mono">{stats.scrolls}</span>
           </div>
-          <Button 
-            onClick={() => navigate('/dashboard')} 
+          <Button
+            onClick={() => navigate('/dashboard')}
             className="mt-4 bg-blue-500 hover:bg-blue-600"
             data-testid="focus-monitor-start-button"
           >

@@ -1,0 +1,11 @@
+timestamp,url,usage_seconds,tabs_open,cpu_usage,scroll_events,label
+2025-12-17T14:00:00Z,https://youtube.com/watch,30,2,5,10,0
+2025-12-17T14:01:00Z,https://youtube.com/watch,60,3,10,20,1
+2025-12-17T14:02:00Z,https://example.com/page,45,1,4,5,0
+2025-12-17T14:03:00Z,https://example.com/page,15,1,2,2,0
+2025-12-17T14:04:00Z,https://youtube.com/watch,120,4,12,30,1
+2025-12-17T14:05:00Z,https://example.com/page,35,1,3,6,0
+2025-12-17T14:06:00Z,https://another.com/home,50,1,5,12,1
+2025-12-17T14:07:00Z,https://another.com/home,60,2,8,15,1
+2025-12-17T14:08:00Z,https://youtube.com/watch,20,2,6,8,0
+2025-12-17T14:09:00Z,https://example.com/page,30,1,4,4,0
