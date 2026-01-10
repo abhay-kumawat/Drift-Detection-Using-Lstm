@@ -1,0 +1,48 @@
+# Local development tutorial
+
+## Prerequisites
+- Install Python 3.10+, Node.js, npm (or yarn), and MongoDB (local or Atlas).
+
+## Backend (FastAPI)
+1. Open PowerShell at project root and activate venv:
+   & '.venv\Scripts\Activate.ps1'
+2. Install Python deps (first time):
+   pip install -r backend/requirements.txt
+3. Configure DB: edit `backend/.env` (example):
+   MONGO_URL="mongodb://localhost:27017/"
+   DB_NAME="test_database"
+4. Start local MongoDB (if using local):
+   net start MongoDB  # or run mongod --dbpath <path>
+5. Run backend:
+   cd backend
+   & 'C:/Users/abhay/Desktop/deep-learning-project/.venv/Scripts/python.exe' -m uvicorn server:app --reload --host 127.0.0.1 --port 8000
+6. Verify:
+   GET http://127.0.0.1:8000/api/  → {"message":"Focus Drift Detection API","status":"active"}
+   GET http://127.0.0.1:8000/api/health  → checks DB connectivity
+
+## Frontend (React)
+1. In a new terminal:
+   cd frontend
+   npm install
+2. Start dev server:
+   npm start
+3. Open: http://localhost:3000
+4. Use Dashboard → Start Tracking to send events (Live Events panel updates in real time).5. Test responsiveness: open DevTools (F12) and toggle device toolbar to test mobile/tablet sizes — the Dashboard now has a stacked header, compact metric cards, and responsive Live Events controls for smaller screens.
+## Useful scripts & tools
+- Poll events: `python backend/tools/monitor_events.py <session_id>`
+- WebSocket test client: `python backend/tools/ws_client_test.py <session_id>`
+- Export all events (CSV): `python backend/tools/export_events.py --format csv` → saved to `backend/exports/`
+- Website analytics: upload a CSV/JSON dataset (fields: `url`, optional `duration` (sec) or `drift_score` (0-100)) via Dashboard → Website Analytics panel; the app will compute usage distribution and average drift per domain. Use the **Upload to server** button to send the dataset to the backend (`POST /api/analytics/upload`) for server-side import and pre-aggregation, viewable via `GET /api/analytics/summary` and `GET /api/analytics/reports`.
+- Model training: use the new **Model Trainer** panel on the Dashboard to upload a CSV/JSON dataset and kick off server-side training (`POST /api/model/train`). After training completes the UI will display test metrics, confusion matrix, and an ROC curve. The model report now includes per-minute `predictions` and trained `weights` so you can score other datasets.
+- Per-domain scoring: use the new endpoint `POST /api/model/score` (or from the Dashboard it will automatically compute per-site scores from the active pages). The endpoint accepts a CSV/JSON file or JSON payload `{ data: [...] }` where each row includes at least `url`/`domain` and `duration` (seconds) or `timestamp`. The endpoint returns `domain_scores` (avg_prob, max_prob, per-minute time series). Use this to show per-site model scores in the Pages panel.
+## Troubleshooting
+- Backend crashes on start: check `backend/backend_run_err.log` for tracebacks. Ensure `MONGO_URL` is correct and MongoDB reachable.
+- MongoDB auth/Atlas: whitelist IP, use correct credentials in `backend/.env`.
+- Ports: check `netstat -ano | findstr :8000` or `:3000` for conflicts.
+
+## Notes
+- Do not commit secrets. Keep `backend/.env` local and add to `.gitignore`.
+- For production consider using Redis for websocket broadcasting, TLS, and proper auth.
+
+---
+Saved: `tutorial.txt` — follow the steps above to run the app locally.
