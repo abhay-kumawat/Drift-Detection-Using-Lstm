@@ -50,9 +50,9 @@ In **Environment**, ensure:
 
 | Key                     | Value / Action                                                                 |
 |-------------------------|---------------------------------------------------------------------------------|
-| `REACT_APP_BACKEND_URL` | Filled by **fromService** from `drift-detection-backend` — no change needed if you use the Blueprint as-is. |
+| `REACT_APP_BACKEND_URL` | Set in `render.yaml` to `https://drift-detection-backend.onrender.com`. If your backend has a different URL (e.g. with a suffix), set it in the Dashboard and **rebuild** the frontend. |
 
-If you deploy the frontend **without** the Blueprint, set `REACT_APP_BACKEND_URL` to your backend URL (e.g. `https://drift-detection-backend.onrender.com`).
+**Note:** Render’s `fromService` does not support a public `url` property for static builds, so the backend URL is set explicitly. Update it in the Dashboard if your backend URL differs.
 
 ---
 
