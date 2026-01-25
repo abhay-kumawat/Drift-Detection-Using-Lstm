@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import json
 import logging
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, confusion_matrix
 
 try:
     import tensorflow as tf
@@ -128,15 +129,55 @@ def predict_model(df):
     focused_count = preds.count(0)
     distracted_count = preds.count(1)
     
-    response = {
-        "accuracy": 0.0, # Placeholder as we don't have ground truth
+    # Calculate actual metrics if ground truth is available
+    target_col = None
+    possible_targets = ['target', 'label', 'class', 'distracted', 'is_distracted', 'focus_drift']
+    
+    for col in df.columns:
+        if col.lower() in possible_targets:
+            target_col = col
+            break
+            
+    metrics = {
+        "accuracy": 0.0,
         "precision": 0.0,
         "recall": 0.0,
         "f1": 0.0,
         "auc": 0.0,
+        "tn": 0, "fp": 0, "fn": 0, "tp": 0
+    }
+
+    if target_col:
+        try:
+            y_true = df[target_col].values
+            # Ensure y_true is numeric for metrics
+             # If target is string 'focused'/'distracted', map it? Assuming 0/1 for now as per robust model usually.
+            
+            metrics["accuracy"] = float(accuracy_score(y_true, preds))
+            metrics["precision"] = float(precision_score(y_true, preds, zero_division=0))
+            metrics["recall"] = float(recall_score(y_true, preds, zero_division=0))
+            metrics["f1"] = float(f1_score(y_true, preds, zero_division=0))
+            
+            try:
+                metrics["auc"] = float(roc_auc_score(y_true, probs))
+            except ValueError:
+                metrics["auc"] = 0.5 # Fallback if e.g. only one class in y_true
+                
+            tn, fp, fn, tp = confusion_matrix(y_true, preds, labels=[0, 1]).ravel()
+            metrics["tn"], metrics["fp"], metrics["fn"], metrics["tp"] = int(tn), int(fp), int(fn), int(tp)
+            
+        except Exception as e:
+            print(f"Error calculating metrics: {e}")
+
+    response = {
+        "accuracy": metrics["accuracy"],
+        "precision": metrics["precision"],
+        "recall": metrics["recall"],
+        "f1": metrics["f1"],
+        "auc": metrics["auc"],
         "focused": focused_count,
         "distracted": distracted_count,
-        "confusion_matrix": [[focused_count, 0], [0, distracted_count]], # Mock CM
+        "confusion_matrix": [[metrics["tn"], metrics["fp"]], [metrics["fn"], metrics["tp"]]] if target_col else [[focused_count, 0], [0, distracted_count]],
         "attention_weights": getattr(att_weights, 'tolist', lambda: att_weights)() if hasattr(att_weights, 'tolist') else []
     }
     return response

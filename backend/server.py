@@ -480,7 +480,12 @@ class WindowTracker:
         self.running = False
         self.current_window = None
         self.start_time = None
-        self.user32 = ctypes.windll.user32
+        self.start_time = None
+        try:
+            self.user32 = ctypes.windll.user32
+        except AttributeError:
+            self.user32 = None # Not on Windows
+        self.last_save = 0
         self.last_save = 0
 
     def get_active_window_title(self):
@@ -563,6 +568,9 @@ class WindowTracker:
 
     async def loop(self):
         self.running = True
+        if not self.user32:
+            logger.warning("Window tracking disabled: Not on Windows")
+            return
         logger.info("Starting Window Tracker...")
         while self.running:
             try:
