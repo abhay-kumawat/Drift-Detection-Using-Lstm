@@ -1,18 +1,19 @@
 # Render Blueprint: DriftDetect
-# Deploy via: Render Dashboard > New > Blueprint > Connect repo and select this file
+# Deploy: Dashboard > New > Blueprint > Connect repo
 # Docs: https://render.com/docs/blueprint-spec
 
 services:
   - type: web
     name: drift-detection-backend
-    env: python
-    buildCommand: cd backend && pip install -r requirements.txt
-    startCommand: cd backend && gunicorn -w 2 -k uvicorn.workers.UvicornWorker server:app -b 0.0.0.0:$PORT
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -k uvicorn.workers.UvicornWorker server:app -b 0.0.0.0:$PORT
     envVars:
       - key: PYTHON_VERSION
         value: "3.10.12"
       - key: MONGO_URL
-        value: mongodb+srv://admin:nikhil2434@cluster0.t9tqw.mongodb.net/
+        value: "mongodb+srv://admin:nikhil2434@cluster0.t9tqw.mongodb.net/"
       - key: DB_NAME
         value: drift_db
       - key: CORS_ORIGINS
@@ -20,16 +21,14 @@ services:
 
   - type: web
     name: drift-detection-frontend
-    env: static
-    buildCommand: cd frontend && npm install && npm run build
-    staticPublishPath: frontend/build
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: build
     routes:
       - type: rewrite
         source: /*
         destination: /index.html
     envVars:
       - key: REACT_APP_BACKEND_URL
-        fromService:
-          type: web
-          name: drift-detection-backend
-          property: url
+        value: https://drift-detection-backend.onrender.com
