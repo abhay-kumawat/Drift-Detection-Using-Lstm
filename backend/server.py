@@ -275,6 +275,11 @@ async def get_drift_analysis(session_id: str):
     analysis = await DriftDetector.analyze_session(session_id, db)
     return analysis
 
+@api_router.get("/tracking/events/{session_id}")
+async def list_tracking_events(session_id: str, limit: int = 1000):
+    """Return recent tracking events for a session."""
+    return await get_tracking_events(session_id, limit)
+
 @api_router.get("/session/{session_id}/stats", response_model=SessionStats)
 async def get_session_stats(session_id: str):
     """Get statistics for a session"""
@@ -483,8 +488,8 @@ class WindowTracker:
         self.start_time = None
         try:
             self.user32 = ctypes.windll.user32
-        except AttributeError:
-            self.user32 = None # Not on Windows
+        except Exception:
+            self.user32 = None  # Not on Windows (Linux/macOS: user32 unavailable)
         self.last_save = 0
         self.last_save = 0
 
@@ -634,7 +639,10 @@ async def create_indexes():
     await db.tracking_events.create_index([("session_id", 1)])
     await db.tracking_events.create_index([("timestamp", -1)])
     await db.website_visits.create_index([("start_time", -1)])
-    await db.analytics_reports.create_index([("created_at", -1)])
+    try:
+        await db.analytics_reports.create_index([("created_at", -1)])
+    except Exception:
+        pass  # Optional collection; may not exist yet
 
 
 tracker = None

@@ -27,11 +27,16 @@ next-env.d.ts
 
 # Production builds
 /build
+frontend/build
 dist/
 dist
 
 # Environment files (comprehensive coverage)
-
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
 *token.json*
 *credentials.json*
 
