@@ -8,13 +8,13 @@ services:
       - key: PYTHON_VERSION
         value: 3.10.12
       - key: MONGO_URL
-        value: "mongodb+srv://admin:nikhil2434@cluster0.t9tqw.mongodb.net/"
+        value: mongodb+srv://admin:nikhil2434@cluster0.t9tqw.mongodb.net/
       - key: DB_NAME
         value: drift_db
       - key: CORS_ORIGINS
         value: "*" # Initially allow all, or configure to lock down to frontend URL
 
-  - type: static
+  - type: web
     name: drift-detection-frontend
     env: static
     buildCommand: cd frontend && npm install && npm run build
@@ -23,4 +23,9 @@ services:
       - type: rewrite
         source: /*
         destination: /index.html
-
+    envVars:
+      - key: REACT_APP_BACKEND_URL
+        fromService:
+          type: web
+          name: drift-detection-backend
+          property: url
