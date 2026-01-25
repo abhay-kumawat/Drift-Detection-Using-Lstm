@@ -19,9 +19,9 @@ services:
       - key: CORS_ORIGINS
         value: "*"
 
-  - type: web
+  - type: static
     name: drift-detection-frontend
-    runtime: static
+    env: static
     rootDir: frontend
     buildCommand: npm install && npm run build
     staticPublishPath: build
@@ -31,4 +31,7 @@ services:
         destination: /index.html
     envVars:
       - key: REACT_APP_BACKEND_URL
-        value: https://drift-detection-backend.onrender.com
+        fromService:
+          type: web
+          name: drift-detection-backend
+          property: url
