@@ -1,32 +1,32 @@
-# Deployment Guide (Netlify Only)
+# Deployment Guide (Split Deployment)
 
-This project is configured for a complete deployment on **Netlify** (Frontend + Backend).
+Since the backend uses TensorFlow, it must be deployed on a service that supports large container images, like **Render**. The frontend will stay on **Netlify**.
 
-> **Warning**: The backend uses TensorFlow, which creates a very large deployment package. Netlify Functions have a size limit (50MB zipped). If the deployment fails due to size, you will need to revert to the Split Deployment strategy (Render + Netlify).
+## 1. Backend Deployment (Render)
 
-## Deployment Steps
-
-1.  **Push to GitHub**
-    -   Ensure all your changes are committed and pushed to your GitHub repository.
-
-2.  **Netlify Setup**
-    -   Login to [Netlify](https://app.netlify.com/).
-    -   Click **Add new site** -> **Import an existing project**.
-    -   Connect to GitHub and select this repository.
-
-3.  **Configure Build Settings**
-    -   **Base directory**: `frontend`
-    -   **Build command**: `npm install && npm run build`
-    -   **Publish directory**: `build`
-    -   **Functions directory**: `../backend` (This should be auto-detected from `netlify.toml`).
-
-4.  **Environment Variables**
-    -   Click **Add environment variable**.
+1.  **Push** this repository to GitHub.
+2.  Go to [Render Dashboard](https://dashboard.render.com/).
+3.  Click **New +** -> **Web Service**.
+4.  Connect your GitHub repository.
+5.  **Settings**:
+    -   **Root Directory**: `backend`
+    -   **Runtime**: Python 3
+    -   **Build Command**: `pip install -r requirements.txt`
+    -   **Start Command**: `gunicorn -w 2 -k uvicorn.workers.UvicornWorker server:app`
+6.  **Environment Variables**:
     -   `MONGO_URL`: Your MongoDB connection string.
     -   `DB_NAME`: Your database name.
     -   `CORS_ORIGINS`: `*` (or your Netlify URL).
-    -   `REACT_APP_BACKEND_URL`: Leave this **empty** or set to `/api` (since the backend is on the same domain now).
+7.  Click **Create Web Service**.
+8.  **Copy the Backend URL** (e.g., `https://your-app.onrender.com`).
 
-5.  **Deploy**
-    -   Click **Deploy site**.
-    -   Watch the "Building" logs. If it says "Function size prohibited" or similar, the package is too big.
+## 2. Frontend Re-Configuration (Netlify)
+
+1.  Go to your [Netlify Dashboard](https://app.netlify.com/).
+2.  Select your site.
+3.  Go to **Site configuration** -> **Environment variables**.
+4.  Edit `REACT_APP_BACKEND_URL`:
+    -   **Change it from `/api` to your Render Backend URL** (e.g., `https://your-app.onrender.com`).
+    -   *Important*: Do not add a trailing slash `/`.
+5.  **Trigger a new deploy**:
+    -   Go to **Deploys** -> **Trigger deploy**.

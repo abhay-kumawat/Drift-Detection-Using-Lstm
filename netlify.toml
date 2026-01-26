@@ -2,12 +2,6 @@
   base = "frontend"
   publish = "build"
   command = "npm install && npm run build"
-  functions = "../backend"
-
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/server/api/:splat"
-  status = 200
 
 [[redirects]]
   from = "/*"
