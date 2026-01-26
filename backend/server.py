@@ -802,8 +802,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-from mangum import Mangum
-handler = Mangum(app)
+
 
 # Configure logging
 logging.basicConfig(
