@@ -790,6 +790,7 @@ async def end_session(session_id: str):
     
     return {"status": "session_ended", "session_id": session_id}
 
+
 # Include the router in the main app
 app.include_router(api_router)
 
@@ -800,6 +801,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+from mangum import Mangum
+handler = Mangum(app)
 
 # Configure logging
 logging.basicConfig(
